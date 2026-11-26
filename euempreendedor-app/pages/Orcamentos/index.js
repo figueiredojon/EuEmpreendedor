@@ -1,5 +1,15 @@
 import React, { useState, useCallback } from "react";
-import { StyleSheet, View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Alert, RefreshControl } from "react-native";
+import {
+    StyleSheet,
+    View,
+    Text,
+    ScrollView,
+    TouchableOpacity,
+    Modal,
+    ActivityIndicator,
+    Alert,
+    RefreshControl,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect } from "@react-navigation/native";
 import Feather from "@expo/vector-icons/Feather";
@@ -8,10 +18,32 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import SearchInput from "../../components/searchInput";
 import SegmentedTabs from "../../components/segmentedTabs";
 import OrcamentoCard from "../../components/orcamentoCard";
+import LabeledInput from "../../components/labeledInput";
+import ItemCard from "../../components/itemCard";
+import AddItemButton from "../../components/addItemButton";
+import ButtonPrimary from "../../components/buttons/buttonPrimary";
 import api from "../../services/api";
 
 const TABS = ["Todos", "Pendentes", "Aprovados"];
 const TAB_STATUS = { Pendentes: "PENDENTE", Aprovados: "APROVADO" };
+
+const parseValor = (texto) => {
+    if (!texto) return 0;
+    const limpo = String(texto).replace(/\./g, "").replace(",", ".");
+    const numero = parseFloat(limpo);
+    return isNaN(numero) ? 0 : numero;
+};
+
+const parseDataParaApi = (dataBr) => {
+    const limpo = (dataBr || "").trim();
+    if (!limpo) return null;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(limpo)) return limpo;
+    const partes = limpo.split("/");
+    if (partes.length === 3 && partes[0].length === 2 && partes[1].length === 2 && partes[2].length === 4) {
+        return `${partes[2]}-${partes[1]}-${partes[0]}`;
+    }
+    return "INVALIDA";
+};
 
 export default function Orcamentos({ navigation }) {
     const [orcamentos, setOrcamentos] = useState([]);
@@ -19,6 +51,14 @@ export default function Orcamentos({ navigation }) {
     const [aba, setAba] = useState("Todos");
     const [loading, setLoading] = useState(false);
     const [refreshing, setRefreshing] = useState(false);
+
+    // Estados do Modal de Edição de Orçamento
+    const [modalVisible, setModalVisible] = useState(false);
+    const [salvando, setSalvando] = useState(false);
+    const [orcamentoEmEdicao, setOrcamentoEmEdicao] = useState(null);
+    const [validadeEdicao, setValidadeEdicao] = useState("");
+    const [itensEdicao, setItensEdicao] = useState([]);
+    const [observacoesEdicao, setObservacoesEdicao] = useState("");
 
     const carregarOrcamentos = async () => {
         try {
@@ -45,6 +85,114 @@ export default function Orcamentos({ navigation }) {
         carregarOrcamentos();
     };
 
+    const formatMoeda = (valor) => {
+        return "R$ " + (Number(valor) || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    };
+
+    const formatDataExibicao = (dataStr) => {
+        if (!dataStr) return "";
+        try {
+            const apenasData = String(dataStr).split("T")[0];
+            const [ano, mes, dia] = apenasData.split("-");
+            return `${dia}/${mes}/${ano}`;
+        } catch {
+            return dataStr;
+        }
+    };
+
+    const fecharModal = () => {
+        setModalVisible(false);
+        setOrcamentoEmEdicao(null);
+        setValidadeEdicao("");
+        setItensEdicao([]);
+        setObservacoesEdicao("");
+    };
+
+    const abrirModoEdicao = (orcamento) => {
+        setOrcamentoEmEdicao(orcamento);
+        setValidadeEdicao(formatDataExibicao(orcamento.validade));
+        setObservacoesEdicao(
+            (orcamento.notas || [])
+                .map((n) => n.texto)
+                .filter(Boolean)
+                .join("\n")
+        );
+
+        const itensFormatados = (orcamento.itens || []).map((it, idx) => ({
+            id: String(it.id || idx + 1),
+            descricao: it.descricao || "",
+            valor: Number(it.valor || 0).toFixed(2).replace(".", ","),
+        }));
+
+        setItensEdicao(
+            itensFormatados.length > 0
+                ? itensFormatados
+                : [{ id: String(Date.now()), descricao: "", valor: "" }]
+        );
+        setModalVisible(true);
+    };
+
+    const addItemEdicao = () => {
+        setItensEdicao([...itensEdicao, { id: String(Date.now()), descricao: "", valor: "" }]);
+    };
+
+    const updateItemEdicao = (id, campo, valor) => {
+        setItensEdicao(itensEdicao.map((it) => (it.id === id ? { ...it, [campo]: valor } : it)));
+    };
+
+    const removeItemEdicao = (id) => {
+        if (itensEdicao.length === 1) {
+            Alert.alert("Atenção", "O orçamento precisa de pelo menos 1 item.");
+            return;
+        }
+        setItensEdicao(itensEdicao.filter((it) => it.id !== id));
+    };
+
+    const totalEdicao = itensEdicao.reduce((soma, it) => soma + parseValor(it.valor), 0);
+
+    const handleSalvarEdicao = async () => {
+        if (!orcamentoEmEdicao) return;
+
+        const itensValidos = itensEdicao.filter((i) => i.descricao.trim() && parseValor(i.valor) > 0);
+        if (itensValidos.length === 0) {
+            Alert.alert("Atenção", "Adicione ao menos um item com descrição e valor maior que zero.");
+            return;
+        }
+
+        const validadeApi = parseDataParaApi(validadeEdicao);
+        if (validadeApi === "INVALIDA") {
+            Alert.alert("Atenção", "Informe a validade no formato DD/MM/AAAA ou deixe em branco.");
+            return;
+        }
+
+        setSalvando(true);
+        try {
+            const payload = {
+                cliente: orcamentoEmEdicao.cliente,
+                numero: orcamentoEmEdicao.numero,
+                status: "PENDENTE",
+                validade: validadeApi,
+                itens: itensValidos.map((i) => ({
+                    descricao: i.descricao.trim(),
+                    valor: parseValor(i.valor).toFixed(2),
+                })),
+                notas: observacoesEdicao.trim() ? [{ texto: observacoesEdicao.trim() }] : [],
+            };
+
+            await api.put(`/orcamentos/${orcamentoEmEdicao.id}/`, payload);
+            Alert.alert(
+                "Sucesso",
+                "Orçamento atualizado! O status voltou para Pendente para nova aprovação do cliente."
+            );
+            fecharModal();
+            carregarOrcamentos();
+        } catch (error) {
+            Alert.alert("Erro ao atualizar", error.message || "Não foi possível salvar as alterações.");
+        } finally {
+            setSalvando(false);
+        }
+    };
+
     const handleExcluirOrcamento = (id, numero) => {
         Alert.alert(
             "Excluir Orçamento",
@@ -67,20 +215,6 @@ export default function Orcamentos({ navigation }) {
         );
     };
 
-    const formatMoeda = (valor) => {
-        return "R$ " + (Number(valor) || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    };
-
-    const formatDataExibicao = (dataStr) => {
-        if (!dataStr) return "";
-        try {
-            const [ano, mes, dia] = dataStr.split("-");
-            return `${dia}/${mes}/${ano}`;
-        } catch {
-            return dataStr;
-        }
-    };
-
     const termo = busca.trim().toLowerCase();
 
     const filtrados = orcamentos.filter((item) => {
@@ -101,7 +235,7 @@ export default function Orcamentos({ navigation }) {
             {/* CABEÇALHO */}
             <View style={styles.header}>
                 <View style={styles.headerLeft}>
-                    <TouchableOpacity onPress={() => navigation.navigate('Dashboard')} style={styles.backBtn}>
+                    <TouchableOpacity onPress={() => navigation.navigate("Dashboard")} style={styles.backBtn}>
                         <Feather name="arrow-left" size={22} color="#F8FAFC" />
                     </TouchableOpacity>
                     <Text style={styles.title}>Orçamentos</Text>
@@ -144,9 +278,9 @@ export default function Orcamentos({ navigation }) {
                                 valor={formatMoeda(item.calcular_total)}
                                 status={item.status}
                                 data={formatDataExibicao(item.data_emissao)}
-                                onEdit={() => {}}
+                                onEdit={() => abrirModoEdicao(item)}
                                 onDelete={() => handleExcluirOrcamento(item.id, item.numero)}
-                                onPress={() => navigation.navigate('ResumoOrcamento', { orcamento: item})}
+                                onPress={() => navigation.navigate("ResumoOrcamento", { orcamento: item })}
                             />
                         );
                     })}
@@ -165,6 +299,77 @@ export default function Orcamentos({ navigation }) {
                     )}
                 </ScrollView>
             )}
+
+            {/* MODAL DE EDIÇÃO DE ORÇAMENTO */}
+            <Modal
+                visible={modalVisible}
+                animationType="slide"
+                transparent={true}
+                onRequestClose={fecharModal}
+            >
+                <View style={styles.modalOverlay}>
+                    <View style={styles.modalContent}>
+                        <View style={styles.modalHeader}>
+                            <View>
+                                <Text style={styles.modalTitle}>
+                                    Editar Orçamento #{orcamentoEmEdicao?.numero}
+                                </Text>
+                                <Text style={styles.modalSubtitle}>
+                                    {orcamentoEmEdicao?.nome_cliente || "Cliente"}
+                                </Text>
+                            </View>
+                            <TouchableOpacity onPress={fecharModal}>
+                                <Feather name="x" size={22} color="#94A3B8" />
+                            </TouchableOpacity>
+                        </View>
+
+                        <ScrollView showsVerticalScrollIndicator={false}>
+                            <LabeledInput
+                                label="Validade (opcional)"
+                                placeholder="DD/MM/AAAA"
+                                value={validadeEdicao}
+                                onChangeText={setValidadeEdicao}
+                                keyboardType="numbers-and-punctuation"
+                            />
+
+                            <Text style={styles.fieldLabel}>Itens do Serviço</Text>
+                            {itensEdicao.map((it) => (
+                                <ItemCard
+                                    key={it.id}
+                                    descricao={it.descricao}
+                                    valor={it.valor}
+                                    onChangeDescricao={(txt) => updateItemEdicao(it.id, "descricao", txt)}
+                                    onChangeValor={(txt) => updateItemEdicao(it.id, "valor", txt)}
+                                    onRemove={() => removeItemEdicao(it.id)}
+                                />
+                            ))}
+
+                            <AddItemButton title="Adicionar serviço" onPress={addItemEdicao} />
+
+                            <LabeledInput
+                                label="Observações (opcional)"
+                                placeholder="Ex: Prazo de execução, condições ou detalhes do atendimento..."
+                                value={observacoesEdicao}
+                                onChangeText={setObservacoesEdicao}
+                                multiline
+                                numberOfLines={3}
+                                style={{ marginTop: 14, marginBottom: 4 }}
+                            />
+
+                            <View style={styles.totalRow}>
+                                <Text style={styles.totalLabel}>Total atualizado</Text>
+                                <Text style={styles.totalValue}>{formatMoeda(totalEdicao)}</Text>
+                            </View>
+
+                            <ButtonPrimary
+                                title={salvando ? "Salvando..." : "Salvar Alterações"}
+                                onPress={handleSalvarEdicao}
+                                style={{ marginTop: 12, marginBottom: 12 }}
+                            />
+                        </ScrollView>
+                    </View>
+                </View>
+            </Modal>
         </SafeAreaView>
     );
 }
@@ -237,6 +442,62 @@ const styles = StyleSheet.create({
     emptyBtnText: {
         color: "#F8FAFC",
         fontSize: 13,
+        fontFamily: "PlusJakartaSans_700Bold",
+    },
+    modalOverlay: {
+        flex: 1,
+        backgroundColor: "rgba(0,0,0,0.75)",
+        justifyContent: "flex-end",
+    },
+    modalContent: {
+        backgroundColor: "#1E293B",
+        borderTopLeftRadius: 24,
+        borderTopRightRadius: 24,
+        padding: 24,
+        maxHeight: "88%",
+    },
+    modalHeader: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+        marginBottom: 18,
+    },
+    modalTitle: {
+        color: "#F8FAFC",
+        fontSize: 18,
+        fontFamily: "PlusJakartaSans_700Bold",
+    },
+    modalSubtitle: {
+        color: "#94A3B8",
+        fontSize: 13,
+        fontFamily: "PlusJakartaSans_700Bold",
+        marginTop: 2,
+    },
+    fieldLabel: {
+        color: "#94A3B8",
+        fontSize: 12,
+        fontFamily: "PlusJakartaSans_700Bold",
+        marginBottom: 8,
+        marginTop: 4,
+    },
+    totalRow: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+        marginTop: 16,
+        marginBottom: 6,
+        paddingTop: 14,
+        borderTopWidth: 1,
+        borderTopColor: "#334155",
+    },
+    totalLabel: {
+        color: "#94A3B8",
+        fontSize: 13,
+        fontFamily: "PlusJakartaSans_700Bold",
+    },
+    totalValue: {
+        color: "#F8FAFC",
+        fontSize: 18,
         fontFamily: "PlusJakartaSans_700Bold",
     },
 });

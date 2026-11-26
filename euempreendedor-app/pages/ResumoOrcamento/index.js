@@ -153,6 +153,23 @@ Fico à disposição!`;
                     </View>
                 </View>
 
+                {/* CARD DE OBSERVAÇÕES (NOTA DE ATENDIMENTO) */}
+                <View style={stylesResumo.notesCard}>
+                    <View style={stylesResumo.notesHeader}>
+                        <Feather name="message-square" size={14} color="#94A3B8" />
+                        <Text style={stylesResumo.notesTitle}>Observações</Text>
+                    </View>
+                    {orcamento?.notas && orcamento.notas.length > 0 ? (
+                        orcamento.notas.map((nota, index) => (
+                            <Text key={nota.id || index} style={stylesResumo.notesText}>
+                                {nota.texto}
+                            </Text>
+                        ))
+                    ) : (
+                        <Text style={stylesResumo.notesEmpty}>Nenhuma observação registrada.</Text>
+                    )}
+                </View>
+
                 {/* BOTÕES DE AÇÃO */}
                 <View style={stylesResumo.actionsContainer}>
                     <TouchableOpacity 
@@ -295,6 +312,36 @@ const stylesResumo = StyleSheet.create({
     },
     validadeDias: {
         color: "#94A3B8",
+        fontSize: 13,
+        fontFamily: "PlusJakartaSans_700Bold",
+    },
+    notesCard: {
+        backgroundColor: "#1E293B",
+        borderRadius: 20,
+        padding: 18,
+        borderWidth: 1,
+        borderColor: "#334155",
+        gap: 8,
+    },
+    notesHeader: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 8,
+    },
+    notesTitle: {
+        color: "#94A3B8",
+        fontSize: 12,
+        fontFamily: "PlusJakartaSans_700Bold",
+        textTransform: "uppercase",
+    },
+    notesText: {
+        color: "#F8FAFC",
+        fontSize: 14,
+        lineHeight: 20,
+        fontFamily: "PlusJakartaSans_700Bold",
+    },
+    notesEmpty: {
+        color: "#64748B",
         fontSize: 13,
         fontFamily: "PlusJakartaSans_700Bold",
     },

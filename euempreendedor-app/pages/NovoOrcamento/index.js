@@ -43,6 +43,7 @@ export default function NovoOrcamento({ navigation }) {
     const [itens, setItens] = useState([
         { id: "1", descricao: "Instalação / Reparo elétrico", valor: "150,00" },
     ]);
+    const [observacoes, setObservacoes] = useState("");
 
     const [salvando, setSalvando] = useState(false);
     const [loadingClientes, setLoadingClientes] = useState(false);
@@ -135,6 +136,7 @@ export default function NovoOrcamento({ navigation }) {
                     descricao: i.descricao.trim(),
                     valor: parseValor(i.valor).toFixed(2),
                 })),
+                notas: observacoes.trim() ? [{ texto: observacoes.trim() }] : [],
             };
 
             const orcamentoCriado = await api.post("/orcamentos/", payload);
@@ -234,6 +236,19 @@ export default function NovoOrcamento({ navigation }) {
                     />
                 ))}
                 <AddItemButton title="Adicionar outro item" onPress={addItem} />
+
+                <View style={styles.divider} />
+
+                {/* OBSERVAÇÕES / NOTA DE ATENDIMENTO */}
+                <SectionHeader title="OBSERVAÇÕES" />
+                <LabeledInput
+                    label="Nota de atendimento (opcional)"
+                    value={observacoes}
+                    onChangeText={setObservacoes}
+                    placeholder="Ex: Prazo de execução, condições de pagamento ou detalhes do serviço..."
+                    multiline
+                    numberOfLines={3}
+                />
 
                 <View style={styles.divider} />
 

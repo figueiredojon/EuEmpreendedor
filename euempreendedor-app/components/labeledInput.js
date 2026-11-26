@@ -6,7 +6,7 @@ export default function LabeledInput({label, style, ...inputProps}){
         <View style={[inputStyle.container, style]}>
             <Text style={inputStyle.label}>{label}</Text>
             <TextInput
-                style={inputStyle.input}
+                style={[inputStyle.input, inputProps.multiline && inputStyle.multilineInput]}
                 placeholderTextColor="#64748B"
                 {...inputProps}
             />
@@ -34,5 +34,9 @@ const inputStyle = StyleSheet.create({
         color: '#F8FAFC',
         fontSize: 15,
         fontFamily: 'PlusJakartaSans_700Bold',
+    },
+    multilineInput: {
+        minHeight: 92,
+        textAlignVertical: 'top',
     },
 });
