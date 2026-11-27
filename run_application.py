@@ -24,7 +24,7 @@ try:
     
     print('Iniciando o aplicativo no Expo Go')
     
-    process_app = subprocess.Popen(['npx', 'expo', 'start'], cwd=app_path, shell=True)
+    process_app = subprocess.Popen(['npx', 'expo', 'start', '-c'], cwd=app_path, shell=True)
     
     time.sleep(15)
     print('App no Expo Go iniciada com sucesso')

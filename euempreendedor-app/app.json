@@ -10,6 +10,7 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.jonatas.euempreendedor",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/logo_euempreendedor_azul.png"
@@ -19,6 +20,11 @@
       "expo-font",
       "expo-status-bar",
       "expo-sharing"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "6d7be0ce-5d4d-4bd5-9787-9d53bbcea319"
+      }
+    }
   }
 }
