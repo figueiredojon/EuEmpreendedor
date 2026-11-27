@@ -36,8 +36,6 @@ O projeto está organizado nas seguintes pastas e arquivos principais:
 
 ## Instalação
 
-### Instalando o aplicativo no celular Android (via QR Code / APK)
-
 Para instalar o EuEmpreendedor diretamente em um smartphone Android (já conectado ao servidor em produção no Railway), siga as etapas abaixo:
 
 ![QR Code para baixar o APK do EuEmpreendedor](docs/QRCODE%20APK%20EUEMPREENDEDOR.png)
@@ -49,45 +47,6 @@ Para instalar o EuEmpreendedor diretamente em um smartphone Android (já conecta
 5. Ao apertar no arquivo .apk para instalar, selecione a opção "Abrir com Instalador do pacote".
 6. Habilite a opção de instalar aplicativos de fontes desconhecidas.
 7. Após isso, o aplicativo já estará completamente instalado no seu smartphone.
-
-### Instalação para desenvolvimento local
-
-Caso queira rodar o código-fonte no computador, você vai precisar do Python 3, do Node.js e do aplicativo Expo Go instalado no celular.
-
-#### 1. Baixando o projeto
-
-    git clone https://github.com/figueiredojon/EuEmpreendedor.git
-    cd EuEmpreendedor
-
-#### 2. Instalando o servidor (pasta euempreendedor-api)
-
-Abra o terminal na pasta euempreendedor-api, crie o ambiente virtual e instale as dependências:
-
-    cd euempreendedor-api
-    python -m venv venv
-    .\venv\Scripts\activate
-    pip install -r requirements.txt
-    python manage.py migrate
-    python manage.py createsuperuser
-
-#### 3. Instalando o aplicativo (pasta euempreendedor-app)
-
-Em outro terminal, entre na pasta euempreendedor-app e instale os pacotes:
-
-    cd euempreendedor-app
-    npm install
-
-Depois, confira ou crie o arquivo .env dentro da pasta euempreendedor-app.
-
-Para conectar no servidor publicado em produção no Railway (funciona em qualquer rede Wi-Fi ou 4G):
-
-    EXPO_PUBLIC_API_URL=https://euempreendedor-production.up.railway.app/api
-    EXPO_PUBLIC_LOCAL_IP=https://euempreendedor-production.up.railway.app
-
-Para conectar no servidor local rodando no seu computador (celular e computador precisam estar no mesmo Wi-Fi; consulte seu IP com ipconfig no Windows):
-
-    EXPO_PUBLIC_API_URL=http://SEU_IP_DO_WIFI:8000/api
-    EXPO_PUBLIC_LOCAL_IP=http://SEU_IP_DO_WIFI:8000
 
 
 ## Execução
