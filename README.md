@@ -51,33 +51,15 @@ Para instalar o EuEmpreendedor diretamente em um smartphone Android (já conecta
 
 ## Execução
 
-### Modo produção (Railway + APK Android)
+Com o aplicativo instalado no celular Android e conectado à internet (Wi-Fi ou dados móveis), siga o passo a passo abaixo para utilizar o EuEmpreendedor no dia a dia:
 
-A API já está disponível em HTTPS no endereço abaixo:
-
-    https://euempreendedor-production.up.railway.app
-
-Com o APK instalado no celular Android, basta abrir o aplicativo e fazer login normalmente usando Wi-Fi ou dados móveis (4G). Para gerar uma nova versão do APK após alterações no código do aplicativo, rode dentro da pasta euempreendedor-app:
-
-    eas build -p android --profile preview
-
-### Modo desenvolvimento local
-
-Jeito rápido (um único comando na pasta raiz do projeto):
-
-    python run_application.py
-
-Jeito manual (usando dois terminais):
-
-No primeiro terminal, dentro de euempreendedor-api:
-
-    .\venv\Scripts\python.exe manage.py runserver 0.0.0.0:8000
-
-No segundo terminal, dentro de euempreendedor-app:
-
-    npx expo start -c
-
-Depois é só ler o QR Code que aparece no terminal usando o aplicativo Expo Go no celular.
+1. Abra o aplicativo EuEmpreendedor e faça login com seu usuário e senha.
+2. Na tela inicial (Painel Geral), acompanhe a quantidade de orçamentos do mês, a estimativa de faturamento e os últimos registros feitos.
+3. Acesse a aba Clientes para cadastrar, pesquisar, editar ou excluir seus contatos. Se preferir, também é possível cadastrar um novo cliente direto na hora de montar um orçamento.
+4. Para montar uma proposta, abra Novo Orçamento, selecione o cliente, defina a validade, adicione os serviços com seus respectivos valores (o total é calculado automaticamente na tela) e preencha o campo de Observações caso queira registrar prazos ou condições do serviço.
+5. Ao salvar, o aplicativo abre a tela de Resumo do Orçamento com todos os dados formatados. Nessa tela você pode tocar em Gerar PDF para salvar ou imprimir o documento pelo celular, ou tocar em Compartilhar para enviar a proposta pelo WhatsApp com mensagem pronta e link seguro.
+6. O cliente recebe o link no WhatsApp, abre direto no navegador do celular (sem precisar instalar nada nem criar conta) e toca em Aprovar ou Recusar o orçamento.
+7. Na aba Orçamentos, você acompanha em tempo real o status atualizado de cada proposta, filtrando por Todos, Pendentes ou Aprovados. Caso precise ajustar valores, itens ou observações de um orçamento já salvo, basta abrir a edição; ao salvar a alteração, o status volta automaticamente para Pendente para uma nova aprovação do cliente.
 
 
 ## Tabela de testes
