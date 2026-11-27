@@ -74,7 +74,7 @@ Com o aplicativo instalado no celular Android e conectado à internet (Wi-Fi ou 
 | 06 | Gerar PDF | Tocar em Gerar PDF na tela de resumo | Abre o documento formatado pronto para salvar ou imprimir |
 | 07 | Enviar no WhatsApp | Tocar em Compartilhar na tela de resumo | Abre o WhatsApp com mensagem e link HTTPS prontos |
 | 08 | Aprovação online em HTTPS | Abrir o link no navegador do celular e clicar em Aprovar ou Recusar | Atualiza o status no banco em produção e reflete no app |
-| 09 | APK em rede móvel (4G) | Instalar o APK gerado pelo EAS Build e usar fora do Wi-Fi local | Conecta no servidor Railway em HTTPS sem erros |
+| 09 | APK em rede móvel (5G) | Instalar o APK gerado pelo EAS Build e usar fora do Wi-Fi local | Conecta no servidor Railway em HTTPS sem erros |
 
 
 ## Lista de pendências
