@@ -36,14 +36,30 @@ O projeto está organizado nas seguintes pastas e arquivos principais:
 
 ## Instalação
 
-Para rodar o projeto no computador, você vai precisar do Python 3, do Node.js e do aplicativo Expo Go instalado no celular (ou usar diretamente o APK compilado no Android).
+### Instalando o aplicativo no celular Android (via QR Code / APK)
 
-### 1. Baixando o projeto
+Para instalar o EuEmpreendedor diretamente em um smartphone Android (já conectado ao servidor em produção no Railway), siga as etapas abaixo:
+
+![QR Code para baixar o APK do EuEmpreendedor](docs/QRCODE%20APK%20EUEMPREENDEDOR.png)
+
+1. Apontar a câmera do seu Smartphone Android para o QRCODE.
+2. Ao ler o QRCODE, você será automaticamente redirecionado para o site da build no expo.dev.
+3. Abaixo do texto escrito "Build Artifact" estará o arquivo do aplicativo no botão "Install", indicando que ao clicar, o arquivo será baixado para o seu smartphone.
+4. Caso apareça o texto em tela escrito "O arquivo pode ser nocivo", apenas aperte a opção "Baixar mesmo assim" para finalizar o download do arquivo .apk.
+5. Ao apertar no arquivo .apk para instalar, selecione a opção "Abrir com Instalador do pacote".
+6. Habilite a opção de instalar aplicativos de fontes desconhecidas.
+7. Após isso, o aplicativo já estará completamente instalado no seu smartphone.
+
+### Instalação para desenvolvimento local
+
+Caso queira rodar o código-fonte no computador, você vai precisar do Python 3, do Node.js e do aplicativo Expo Go instalado no celular.
+
+#### 1. Baixando o projeto
 
     git clone https://github.com/figueiredojon/EuEmpreendedor.git
     cd EuEmpreendedor
 
-### 2. Instalando o servidor (pasta euempreendedor-api)
+#### 2. Instalando o servidor (pasta euempreendedor-api)
 
 Abra o terminal na pasta euempreendedor-api, crie o ambiente virtual e instale as dependências:
 
@@ -54,7 +70,7 @@ Abra o terminal na pasta euempreendedor-api, crie o ambiente virtual e instale a
     python manage.py migrate
     python manage.py createsuperuser
 
-### 3. Instalando o aplicativo (pasta euempreendedor-app)
+#### 3. Instalando o aplicativo (pasta euempreendedor-app)
 
 Em outro terminal, entre na pasta euempreendedor-app e instale os pacotes:
 
