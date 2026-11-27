@@ -38,7 +38,7 @@ O projeto está organizado nas seguintes pastas e arquivos principais:
 
 Para instalar o EuEmpreendedor diretamente em um smartphone Android (já conectado ao servidor em produção no Railway), siga as etapas abaixo:
 
-![QR Code para baixar o APK do EuEmpreendedor](docs/QRCODE%20APK%20EUEMPREENDEDOR.png)
+![QR Code para baixar o APK do EuEmpreendedor](docs/QRCODE.png)
 
 1. Apontar a câmera do seu Smartphone Android para o QRCODE.
 2. Ao ler o QRCODE, você será automaticamente redirecionado para o site da build no expo.dev.
